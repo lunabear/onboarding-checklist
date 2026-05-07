@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>신규입사자 온보딩 체크리스트</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --primary-hr: #7c3aed;
+      --primary-hr-light: #ede9fe;
+      --primary-dev: #0ea5e9;
+      --primary-dev-light: #e0f2fe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --check: #22c55e;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tab */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      max-width: 720px;
+      margin: 0 auto 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-btn[data-role="hr"].active {
+      background: var(--primary-hr);
+      color: #fff;
+    }
+
+    .tab-btn[data-role="dev"].active {
+      background: var(--primary-dev);
+      color: #fff;
+    }
+
+    /* Panel */
+    .panel { display: none; max-width: 720px; margin: 0 auto; }
+    .panel.active { display: block; }
+
+    /* Progress */
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .progress-ring {
+      position: relative;
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+    }
+
+    .progress-ring svg { transform: rotate(-90deg); }
+
+    .progress-ring .track {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 6;
+    }
+
+    .progress-ring .fill {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.4s ease;
+    }
+
+    .progress-ring .fill.hr { stroke: var(--primary-hr); }
+    .progress-ring .fill.dev { stroke: var(--primary-dev); }
+
+    .progress-ring .pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .progress-info h2 { font-size: 1.1rem; font-weight: 700; }
+    .progress-info p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-bar.hr { background: var(--primary-hr); }
+    .progress-bar.dev { background: var(--primary-dev); }
+
+    /* Reset btn */
+    .reset-btn {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .reset-btn:hover { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
+
+    /* Section */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      background: var(--card);
+    }
+
+    .section-header:hover { background: #fafafa; }
+
+    .section-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .section-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .hr .section-badge { background: var(--primary-hr-light); color: var(--primary-hr); }
+    .dev .section-badge { background: var(--primary-dev-light); color: #0369a1; }
+
+    .section-chevron {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .section.collapsed .section-chevron { transform: rotate(-90deg); }
+    .section.collapsed .task-list { display: none; }
+
+    /* Tasks */
+    .task-list { list-style: none; }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .task-item:last-child { border-bottom: none; }
+    .task-item:hover { background: #f8fafc; }
+    .task-item.done { background: #f0fdf4; }
+
+    .task-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .task-item input[type="checkbox"]:checked {
+      background: var(--check);
+      border-color: var(--check);
+    }
+
+    .task-item input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .task-content { flex: 1; }
+
+    .task-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .task-item.done .task-label {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .task-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .task-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: auto;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .tag-day1 { background: #fef3c7; color: #92400e; }
+    .tag-week1 { background: #dbeafe; color: #1d4ed8; }
+    .tag-month1 { background: #dcfce7; color: #166534; }
+
+    /* Confetti-ish complete banner */
+    .complete-banner {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #6ee7b7;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .complete-banner.show { display: block; }
+
+    /* Responsive tweak */
+    @media (max-width: 500px) {
+      .progress-card { flex-wrap: wrap; }
+      .reset-btn { margin-left: 0; }
+    }
+  
+    /* ===== Chatbot Widget ===== */
+    #chat-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 1000;
+    }
+    #chat-fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(99,102,241,0.55); }
+    #chat-fab .fab-icon-open  { display: flex; }
+    #chat-fab .fab-icon-close { display: none; }
+    #chat-fab.open .fab-icon-open  { display: none; }
+    #chat-fab.open .fab-icon-close { display: flex; }
+
+    #chat-window {
+      position: fixed;
+      bottom: 96px;
+      right: 28px;
+      width: 360px;
+      max-height: 520px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #chat-window.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-header-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+    .chat-header-title { flex: 1; }
+    .chat-header-sub { font-size: 0.72rem; font-weight: 400; opacity: 0.85; }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #6366f1;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.typing { color: #94a3b8; font-style: italic; }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+    #chat-input {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.875rem;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      line-height: 1.4;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+    #chat-input:focus { border-color: #6366f1; }
+    #chat-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #6366f1;
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+      align-self: flex-end;
+    }
+    #chat-send:hover { background: #4f46e5; }
+    #chat-send:disabled { background: #c7d2fe; cursor: not-allowed; }
+
+    @media (max-width: 420px) {
+      #chat-window { width: calc(100vw - 32px); right: 16px; bottom: 84px; }
+      #chat-fab { right: 16px; bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🗂 신규입사자 온보딩 체크리스트</h1>
+  <p>직무를 선택하고 항목을 하나씩 완료해 보세요.</p>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" data-role="hr">🧑‍💼 HR팀</button>
+  <button class="tab-btn" data-role="dev">💻 개발팀</button>
+</div>
+
+<!-- HR Panel -->
+<div class="panel hr active" id="panel-hr">
+  <div class="complete-banner" id="complete-hr">🎉 HR 온보딩 완료! 멋진 출발이에요!</div>
+  <div class="progress-card">
+    <div class="progress-ring">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle class="track" cx="36" cy="36" r="30"/>
+        <circle class="fill hr" id="ring-hr" cx="36" cy="36" r="30"
+          stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+      </svg>
+      <span class="pct" id="pct-hr">0%</span>
+    </div>
+    <div class="progress-info">
+      <h2>진행률</h2>
+      <p id="count-hr">0 / 0 항목 완료</p>
+    </div>
+    <button class="reset-btn" data-role="hr">초기화</button>
+  </div>
+
+  <div class="section hr" data-section="hr-0">
+    <div class="section-header">
+      <span class="section-icon">📋</span>
+      <span class="section-title">입사 서류 및 행정 처리</span>
+      <span class="section-badge" id="badge-hr-0"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="hr-0-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">입사지원서·이력서 원본 수령 및 보관</div>
+          <div class="task-note">HR 파일서버 /인사기록/ 폴더에 업로드</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-0-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">근로계약서 작성 및 서명 완료</div>
+          <div class="task-note">전자서명 시스템(DocuSign) 또는 자필 서명 2부</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-0-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">주민등록증 사본 및 통장 사본 수령</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-0-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">4대보험 취득 신고 (건강·국민·고용·산재)</div>
+          <div class="task-note">입사일로부터 14일 이내 처리</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="hr-0-4">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">인사 시스템(ERP) 사원 등록</div>
+          <div class="task-note">부서·직급·연봉 정보 입력</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section hr" data-section="hr-1">
+    <div class="section-header">
+      <span class="section-icon">💻</span>
+      <span class="section-title">시스템 계정 및 장비 세팅</span>
+      <span class="section-badge" id="badge-hr-1"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="hr-1-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">사내 이메일 계정 생성 및 안내</div>
+          <div class="task-note">Google Workspace / Microsoft 365 관리자에게 요청</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-1-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">사원증(출입증) 발급</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-1-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">업무용 노트북 / 모니터 지급 및 수령 확인서 작성</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-1-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">그룹웨어(슬랙·Teams 등) 채널 초대</div>
+          <div class="task-note">#공지, #HR팀, #전사-자유 채널 필수 추가</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section hr" data-section="hr-2">
+    <div class="section-header">
+      <span class="section-icon">📚</span>
+      <span class="section-title">교육 및 오리엔테이션</span>
+      <span class="section-badge" id="badge-hr-2"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="hr-2-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">회사 비전·미션·조직도 오리엔테이션 진행</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-2-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">취업규칙·복리후생 안내 (연차·경조사 등)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="hr-2-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">개인정보 보호 교육 이수</div>
+          <div class="task-note">온라인 LMS 또는 집합교육 (1시간 이상)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="hr-2-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">성희롱 예방 교육 이수 확인</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+      <li class="task-item" data-key="hr-2-4">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">HR 직무 전용 온보딩 교육 (채용·노무·급여) 완료</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section hr" data-section="hr-3">
+    <div class="section-header">
+      <span class="section-icon">🤝</span>
+      <span class="section-title">관계 형성 및 적응 지원</span>
+      <span class="section-badge" id="badge-hr-3"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="hr-3-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">버디(Buddy) 배정 및 첫 만남 주선</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="hr-3-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">팀장 1:1 미팅 스케줄 확인 (1주차 내)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="hr-3-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">30일 체크인 미팅 일정 등록</div>
+          <div class="task-note">적응도·애로사항 확인용 캘린더 초대</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- Dev Panel -->
+<div class="panel dev" id="panel-dev">
+  <div class="complete-banner" id="complete-dev">🎉 개발팀 온보딩 완료! 첫 커밋을 날려볼 시간이에요!</div>
+  <div class="progress-card">
+    <div class="progress-ring">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle class="track" cx="36" cy="36" r="30"/>
+        <circle class="fill dev" id="ring-dev" cx="36" cy="36" r="30"
+          stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+      </svg>
+      <span class="pct" id="pct-dev">0%</span>
+    </div>
+    <div class="progress-info">
+      <h2>진행률</h2>
+      <p id="count-dev">0 / 0 항목 완료</p>
+    </div>
+    <button class="reset-btn" data-role="dev">초기화</button>
+  </div>
+
+  <div class="section dev" data-section="dev-0">
+    <div class="section-header">
+      <span class="section-icon">🔐</span>
+      <span class="section-title">계정 및 접근 권한 설정</span>
+      <span class="section-badge" id="badge-dev-0"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="dev-0-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">GitHub / GitLab 조직 초대 수락</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="dev-0-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">Jira / Linear 프로젝트 접근 권한 부여</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="dev-0-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">AWS / GCP / Azure 계정 또는 IAM 역할 할당</div>
+          <div class="task-note">최소 권한 원칙으로 부여 후 90일 리뷰 예약</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="dev-0-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">VPN 클라이언트 설치 및 연결 확인</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+      <li class="task-item" data-key="dev-0-4">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">SSO / MFA 등록 완료</div>
+        </div>
+        <span class="task-tag tag-day1">Day 1</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section dev" data-section="dev-1">
+    <div class="section-header">
+      <span class="section-icon">⚙️</span>
+      <span class="section-title">개발 환경 세팅</span>
+      <span class="section-badge" id="badge-dev-1"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="dev-1-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">로컬 개발 환경 README 따라 세팅 완료</div>
+          <div class="task-note">막히는 부분은 README 이슈로 등록 (문서 개선 기여!)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-1-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">패키지 매니저 및 런타임 버전 통일 (nvm / pyenv 등)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-1-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">IDE 설치 및 팀 공유 설정 파일(`.editorconfig`, `eslint`) 적용</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-1-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">로컬에서 앱 빌드 & 테스트 실행 성공</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-1-4">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">스테이징 환경 접속 및 기본 동작 확인</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section dev" data-section="dev-2">
+    <div class="section-header">
+      <span class="section-icon">🗺️</span>
+      <span class="section-title">코드베이스 파악</span>
+      <span class="section-badge" id="badge-dev-2"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="dev-2-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">전체 아키텍처 문서 읽기 (Notion / Confluence)</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-2-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">주요 레포지토리 클론 및 디렉토리 구조 파악</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-2-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">코드 리뷰 가이드 & Git 브랜치 전략 숙지</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-2-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">첫 번째 Good First Issue 선택 및 PR 제출</div>
+          <div class="task-note">작은 버그 수정·문서 개선도 OK</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="section dev" data-section="dev-3">
+    <div class="section-header">
+      <span class="section-icon">🚀</span>
+      <span class="section-title">팀 프로세스 적응</span>
+      <span class="section-badge" id="badge-dev-3"></span>
+      <span class="section-chevron">▼</span>
+    </div>
+    <ul class="task-list">
+      <li class="task-item" data-key="dev-3-0">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">스프린트 플래닝 / 데일리 스탠드업 참여</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-3-1">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">온콜(On-call) 로테이션 일정 & 런북 숙지</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+      <li class="task-item" data-key="dev-3-2">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">팀 테크 스택 및 의존성 주요 결정 사항 파악</div>
+          <div class="task-note">ADR(Architecture Decision Records) 읽기</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+      <li class="task-item" data-key="dev-3-3">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">멘토(시니어 개발자) 와 주간 1:1 일정 등록</div>
+        </div>
+        <span class="task-tag tag-week1">1주차</span>
+      </li>
+      <li class="task-item" data-key="dev-3-4">
+        <input type="checkbox"/>
+        <div class="task-content">
+          <div class="task-label">30일 성과 목표 초안 작성 후 팀장 리뷰</div>
+        </div>
+        <span class="task-tag tag-month1">1개월</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const CIRCUM = 188.5; // 2π × 30
+
+  // --- State ---
+  function loadState(role) {
+    try { return JSON.parse(localStorage.getItem(`onboarding-${role}`) || '{}'); }
+    catch { return {}; }
+  }
+
+  function saveState(role, state) {
+    localStorage.setItem(`onboarding-${role}`, JSON.stringify(state));
+  }
+
+  // --- Init ---
+  ['hr', 'dev'].forEach(role => {
+    const panel = document.getElementById(`panel-${role}`);
+    const state = loadState(role);
+
+    // Restore checkboxes
+    panel.querySelectorAll('.task-item').forEach(item => {
+      const key = item.dataset.key;
+      const cb = item.querySelector('input[type="checkbox"]');
+      if (state[key]) { cb.checked = true; item.classList.add('done'); }
+
+      item.addEventListener('click', e => {
+        if (e.target.tagName === 'INPUT') return; // let native toggle
+        cb.checked = !cb.checked;
+        handleCheck(role, item, cb.checked);
+      });
+
+      cb.addEventListener('change', () => handleCheck(role, item, cb.checked));
+    });
+
+    // Section collapse
+    panel.querySelectorAll('.section-header').forEach(hdr => {
+      hdr.addEventListener('click', () => {
+        hdr.closest('.section').classList.toggle('collapsed');
+      });
+    });
+
+    // Reset
+    panel.querySelector('.reset-btn').addEventListener('click', () => {
+      if (!confirm('모든 체크를 초기화할까요?')) return;
+      const newState = {};
+      panel.querySelectorAll('.task-item').forEach(item => {
+        item.querySelector('input').checked = false;
+        item.classList.remove('done');
+      });
+      saveState(role, newState);
+      updateProgress(role);
+    });
+
+    updateProgress(role);
+    updateBadges(role);
+  });
+
+  function handleCheck(role, item, checked) {
+    const key = item.dataset.key;
+    item.classList.toggle('done', checked);
+    const state = loadState(role);
+    if (checked) state[key] = true; else delete state[key];
+    saveState(role, state);
+    updateProgress(role);
+    updateBadges(role);
+  }
+
+  function updateProgress(role) {
+    const panel = document.getElementById(`panel-${role}`);
+    const items = panel.querySelectorAll('.task-item');
+    const done = panel.querySelectorAll('.task-item.done').length;
+    const total = items.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById(`pct-${role}`).textContent = pct + '%';
+    document.getElementById(`count-${role}`).textContent = `${done} / ${total} 항목 완료`;
+
+    const ring = document.getElementById(`ring-${role}`);
+    ring.style.strokeDashoffset = CIRCUM - (CIRCUM * pct / 100);
+
+    const banner = document.getElementById(`complete-${role}`);
+    banner.classList.toggle('show', pct === 100 && total > 0);
+  }
+
+  function updateBadges(role) {
+    const panel = document.getElementById(`panel-${role}`);
+    panel.querySelectorAll('.section').forEach(sec => {
+      const id = sec.dataset.section;
+      const items = sec.querySelectorAll('.task-item');
+      const done = sec.querySelectorAll('.task-item.done').length;
+      const badge = document.getElementById(`badge-${id}`);
+      if (badge) badge.textContent = `${done}/${items.length}`;
+    });
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.role}`).classList.add('active');
+    });
+  });
+</script>
+
+<!-- Chatbot FAB -->
+<button id="chat-fab" aria-label="챗봇 열기">
+  <span class="fab-icon-open">💬</span>
+  <span class="fab-icon-close">✕</span>
+</button>
+
+<!-- Chat Window -->
+<div id="chat-window" role="dialog" aria-label="AI 챗봇">
+  <div class="chat-header">
+    <span class="chat-header-dot"></span>
+    <div class="chat-header-title">
+      온보딩 도우미
+      <div class="chat-header-sub">Gemini AI · 무엇이든 물어보세요</div>
+    </div>
+  </div>
+  <div id="chat-messages">
+    <div class="msg bot">안녕하세요! 👋 온보딩 관련해서 궁금한 점이 있으면 편하게 물어보세요.</div>
+  </div>
+  <div class="chat-input-row">
+    <textarea id="chat-input" placeholder="메시지를 입력하세요..." rows="1"></textarea>
+    <button id="chat-send" aria-label="전송">➤</button>
+  </div>
+</div>
+
+<script>
+  const GEMINI_KEY = 'AIzaSyAVkVF2H25JaWdt3sVpFopnPma9vn2zpjA';
+  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`;
+
+  const fab = document.getElementById('chat-fab');
+  const win = document.getElementById('chat-window');
+  const msgs = document.getElementById('chat-messages');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send');
+
+  const history = [
+    {
+      role: 'user',
+      parts: [{ text: '너는 신규입사자 온보딩을 도와주는 친절한 AI 도우미야. 한국어로 답변해줘. 온보딩 체크리스트, 회사 적응, 업무 시작 관련 질문에 잘 답해줘.' }]
+    },
+    {
+      role: 'model',
+      parts: [{ text: '네, 알겠습니다! 온보딩 관련해서 무엇이든 도와드릴게요.' }]
+    }
+  ];
+
+  // Toggle chat window
+  fab.addEventListener('click', () => {
+    const isOpen = fab.classList.toggle('open');
+    win.classList.toggle('open', isOpen);
+    if (isOpen) input.focus();
+  });
+
+  // Auto-resize textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+  });
+
+  // Send on Enter (Shift+Enter = newline)
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  function appendMsg(text, role) {
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMsg(text, 'user');
+    history.push({ role: 'user', parts: [{ text }] });
+
+    input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    const typingEl = appendMsg('답변을 생성 중...', 'bot typing');
+
+    try {
+      const res = await fetch(GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: history })
+      });
+
+      if (!res.ok) throw new Error(`API 오류 (${res.status})`);
+
+      const data = await res.json();
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '응답을 받지 못했어요.';
+
+      history.push({ role: 'model', parts: [{ text: reply }] });
+      typingEl.textContent = reply;
+      typingEl.classList.remove('typing');
+    } catch (err) {
+      typingEl.textContent = `오류가 발생했어요: ${err.message}`;
+      typingEl.classList.remove('typing');
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+</script>
+</body>
+</html>
