@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /Users/bob/project_with_ai/claude-code-test/.claude)",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
